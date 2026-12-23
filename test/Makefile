@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v wave_engine.v
 
 ifneq ($(GATES),yes)
 
@@ -28,7 +28,12 @@ PDK_LIBS_REF = $(PDK_ROOT)/$(PDK)/libs.ref
 VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_io/verilog/$(PDK_CELL_PREFIX)_io.v
 # Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
 VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
-VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+STDCELL_MODEL = $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+ifeq ($(PDK)/$(SIM),ihp-sg13cmos5l/icarus)
+VERILOG_SOURCES += $(SIM_BUILD)/sg13cmos5l_functional.v
+else
+VERILOG_SOURCES += $(STDCELL_MODEL)
+endif
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
@@ -47,3 +52,9 @@ COCOTB_TEST_MODULES = test
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
+
+ifeq ($(GATES)/$(PDK)/$(SIM),yes/ihp-sg13cmos5l/icarus)
+$(SIM_BUILD)/sg13cmos5l_functional.v: $(STDCELL_MODEL) functional_cells.py
+	mkdir -p $(@D)
+	python functional_cells.py $< $@
+endif

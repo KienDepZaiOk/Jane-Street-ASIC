@@ -1,47 +1,13 @@
-# Sample testbench for a Tiny Tapeout project
+# Simulation
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+From this directory, run `make` and then
+`python -m cocotb_tools.check_results results.xml` with the dependencies
+in `requirements.txt` installed.
 
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+For gate-level simulation, set `PDK_ROOT` to the directory containing
+`ihp-sg13cmos5l`, copy the hardened unpowered netlist to
+`gate_level_netlist.v`, and run `make GATES=yes`. The same tests exercise
+the top-level pins in both modes. For Icarus, Make generates a zero-delay
+copy of the CMOS5L standard-cell models with their delayed inputs
+connected directly. The PDK files are left intact. Routed timing is
+checked separately by static timing analysis.

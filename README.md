@@ -1,42 +1,184 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Programmable Wave Engine
 
-# Tiny Tapeout Verilog Project Template
+An entry for the Jane Street Protocol Emulator competition targeting IHP
+130 nm CMOS5L. The Wave Engine executes host-loaded programs from a 128 ×
+24-bit store using nine generic pin, timing, flow-control and sampling
+instructions. It drives six push-pull outputs, controls two open-drain
+pins, and reads three synchronized inputs. Protocols are selected by
+loading a program through the host interface.
 
-- [Read the documentation for project](docs/info.md)
+| Feature | Verified scope at 50 MHz |
+| --- | --- |
+| UART | 8N1 transmit and receive; framing error capture |
+| SPI | Full-duplex controller, modes 0–3, 1 MHz |
+| I²C | 100/400 kHz, single-byte read/write, repeated START, clock stretch |
+| Manchester | Fixed-length transmit/receive, 1 Mbit/s, symbol checking |
+| DShot | Non-inverted 150/300/600 kbit/s frames, host checksum validation |
+| CMOS5L physical | 8 × 4 tiles, routed cell area 0.3923 mm², setup/hold slack +8.307/+0.129 ns |
 
-## What is Tiny Tapeout?
+The physical layout passed all ten Tiny Tapeout prechecks and LVS, and
+the independently rebuilt geometry matches the original. Protocol
+behavior was verified in RTL and zero-delay gate-level simulation;
+fabricated chip interoperability remains to be measured.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+Start with the [architecture, ISA, pin reference and loader guide](docs/info.md).
+The [verification and design write-up](docs/verification.md) covers the
+physical implementation, verification results, limits and AI-use disclosure.
+The [local submission-readiness checklist](docs/submission-readiness.md)
+maps the competition requirements to the verified artifacts.
 
-To learn more and get started, visit https://tinytapeout.com.
+## Reproduce the demonstrations
 
-## Set up your Verilog project
+Generate all 18 tested example images and their checksums from the
+repository root using Python 3:
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+```sh
+python tools/demo.py runs/competition-demo
+```
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+Each example has `.wave` assembly and `.hex` loadable words, along with
+its word count and SHA-256 in `manifest.json`. To generate and replay the
+images through the actual host pins with the simulated protocol peers,
+install the simulation requirements and run on Linux or WSL:
 
-## Enable GitHub actions to build the results page
+```sh
+python -m pip install -r test/requirements.txt
+python tools/demo.py runs/competition-demo --simulate
+```
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+See the [demonstration guide](docs/demonstrations.md) for expected
+values and pin connections. The simulator logs and the eight-test XML
+report are written into the example directory.
 
-## Resources
+## Generate a UART program
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+```sh
+python tools/uart_tx.py U uart.wave --clock-hz 50000000 --baud 115200
+python tools/assemble.py uart.wave uart.hex
+python tools/uart_rx.py 3 uart-rx.wave --clock-hz 50000000 --baud 115200
+python tools/assemble.py uart-rx.wave uart-rx.hex
+```
 
-## What next?
+The output contains one hex word per line, starting at address zero. See
+[the pinout, loader protocol, and instruction encodings](docs/info.md) for
+loading and starting the image.
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+## Generate an SPI controller program
+
+```sh
+python tools/spi_controller.py 9635 spi.wave --mode 0 --half-cycles 25
+python tools/assemble.py spi.wave spi.hex
+```
+
+At 50 MHz, 25 clocks per half-period gives a 1 MHz SPI clock. Modes 0–3
+support one to four bytes per chip-select assertion. The program uses the
+[existing waveform pins and loader](docs/info.md#spi-controller-example).
+
+## Generate an I²C controller program
+
+```sh
+python tools/i2c_controller.py write 0x52 i2c.wave --data 0x96
+python tools/assemble.py i2c.wave i2c.hex
+python tools/i2c_controller.py repeated-read 0x52 i2c-rx.wave --frequency 400000
+python tools/assemble.py i2c-rx.wave i2c-rx.hex
+```
+
+The program uses two open-drain bidirectional pins and supports clock
+stretching, target ACK/NACK, repeated START, and byte reads and writes.
+See the [I²C pinout and result words](docs/info.md#i2c-controller-example).
+
+## Generate a Manchester communication program
+
+```sh
+python tools/manchester.py tx 96a5 manchester-tx.wave
+python tools/assemble.py manchester-tx.wave manchester-tx.hex
+python tools/manchester.py rx 2 manchester-rx.wave
+python tools/assemble.py manchester-rx.wave manchester-rx.hex
+```
+
+The programs transmit or receive one to six bytes at 1 Mbit/s by default,
+using WAVE0 and WAVE_IN. The receiver samples a fixed-length frame at
+the configured clock rate. See the [frame and result format](docs/info.md#manchester-communication-example).
+
+## Generate a DShot program
+
+```sh
+python tools/dshot.py tx 0x5a3 dshot-tx.wave --rate 600
+python tools/assemble.py dshot-tx.wave dshot-tx.hex
+python tools/dshot.py rx dshot-rx.wave --rate 600
+python tools/assemble.py dshot-rx.wave dshot-rx.hex
+```
+
+Generate or capture a non-inverted 16-bit DShot frame at 150, 300 or
+600 kbit/s using WAVE0 and WAVE_IN. The host calculates or validates the
+checksum. See [DShot framing and result words](docs/info.md#dshot-example).
+
+## Simulate
+
+Run on Linux or WSL with Python, GNU Make, and Icarus Verilog installed.
+
+```sh
+python -m pip install -r test/requirements.txt
+cd test
+make
+python -m cocotb_tools.check_results results.xml
+```
+
+The tests drive the Tiny Tapeout pins, read the program back, and compare all TX
+edges for two different UART programs loaded without resetting between them.
+The suite also checks back-to-back receive frames, framing errors, all
+four SPI modes, I²C ACK/NACK and clock stretching, Manchester symbols, DShot
+frames and checksums, malformed loader
+transfers, writes during execution, and reset.
+The randomized regression loads four seeded programs through the host pins,
+checks all instruction types against an independent timing-and-output model,
+and verifies that malformed writes leave a random sentinel intact.
+The waveform is written to `test/tb.fst`.
+
+## Formal verification
+
+From the repository root with Yosys available, run:
+
+```sh
+python test/formal/prove.py --output runs/formal-verification/proofs
+```
+
+The proof uses Yosys SAT temporal induction, with reset assumed at the
+first clock and arbitrary host and input signals thereafter. The engine
+properties cover instruction execution, exact delay decrement, branch
+targets, reset, STOP, open-drain release, and memory writes at a symbolic
+address (all 128 words). The loader properties cover synchronization,
+frame count and shift behavior, reset, and MISO gating. The induction
+checks are unbounded digital safety properties. Pin-level simulation
+checks complete transactions and timed waveforms. The proofs model
+synchronous digital behavior and do not measure electrical timing or
+metastability.
+
+The runner inserts the assertions into temporary copies of the source.
+It leaves the synthesizable RTL intact. Proof logs and counterexamples
+are written to the specified output directory. The verified tool version
+is Yosys 0.71 in LibreLane 3.1.0rc1.
+
+## Harden for Tiny Tapeout
+
+The included GDS, precheck, and gate-level workflows use the `ttihp27a` shuttle
+actions. The GDS workflow selects `ihp-sg13cmos5l`. The design is configured for
+an 8 × 4 tile slot and a 20 ns clock period.
+
+For local hardening, run these commands from the repository root on Linux or WSL
+with a running Docker engine and a Python 3.11 virtual environment. LibreLane
+3.1.0rc1 matches the version selected by the shuttle action.
+
+```sh
+git clone https://github.com/TinyTapeout/tt-support-tools.git tt
+git -C tt checkout a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd
+python -m pip install -r tt/requirements.txt
+python -m pip install librelane==3.1.0rc1
+export PDK=ihp-sg13cmos5l
+export PDK_ROOT="$HOME/.cache/janestreet/pdk"
+mkdir -p "$PDK_ROOT"
+python tt/tt_tool.py --pdk "$PDK" --create-user-config
+python tt/tt_tool.py --pdk "$PDK" --harden
+```
+
+The generated layouts, netlists, and reports are under `runs/wokwi/`.
