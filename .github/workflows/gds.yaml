@@ -41,7 +41,44 @@ jobs:
     needs: gds
     runs-on: ubuntu-26.04
     permissions:
+      actions: read # to list the layout artifacts for the download fallback
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - name: Check Pages deployment source
+        id: pages
+        uses: actions/github-script@v9
+        with:
+          script: |
+            let ready = false;
+            try {
+              const { data } = await github.rest.repos.getPages(context.repo);
+              ready = data.build_type === 'workflow';
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            core.setOutput('ready', ready);
+      - name: Deploy Tiny Tapeout viewer
+        if: steps.pages.outputs.ready == 'true'
+        uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - name: Link downloadable layout and render
+        if: steps.pages.outputs.ready == 'false'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              ...context.repo,
+              run_id: context.runId,
+              per_page: 100,
+            });
+            const base = `${process.env.GITHUB_SERVER_URL}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/artifacts`;
+            const links = ['tt_submission', 'gds_render'].map(name => {
+              const artifact = artifacts.find(item => item.name === name && !item.expired);
+              if (!artifact) throw new Error(`Missing viewer input artifact: ${name}`);
+              return `[${name}](${base}/${artifact.id})`;
+            });
+            await core.summary
+              .addHeading('Download the layout preview', 2)
+              .addRaw(`Download ${links[0]} and open the GDS or OAS file in KLayout. Download ${links[1]} for the rendered preview.`, true)
+              .addRaw('For a hosted viewer, set the repository Pages source to GitHub Actions and rerun this workflow.', true)
+              .write();
