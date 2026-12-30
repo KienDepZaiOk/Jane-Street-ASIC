@@ -25,6 +25,22 @@ jobs:
           lef_path: release-inputs/tt_um_janestreet_wave_engine.lef
           verilog_path: release-inputs/tt_um_janestreet_wave_engine.v
           tools-ref: a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd
+      - name: Record the PDK revision required by gate simulation
+        working-directory: tt_submission
+        run: |
+          jq '.PDK_VERSION = "e73adb4045731ddec21634146d536380057f6a26"' pdk.json > pdk.complete.json
+          mv pdk.complete.json pdk.json
+          sha256sum -c ../release-inputs/SHA256SUMS
+      - name: Publish the submission with complete PDK metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          overwrite: true
+          path: |
+            info.yaml
+            LICENSE
+            docs/*
+            tt_submission/*
 
   artifact_hashes:
     needs: gds
@@ -37,7 +53,9 @@ jobs:
           path: downloaded-submission
       - name: Verify downloaded GDS, LEF and netlist
         working-directory: downloaded-submission/tt_submission
-        run: sha256sum -c ../../release-inputs/SHA256SUMS
+        run: |
+          sha256sum -c ../../release-inputs/SHA256SUMS
+          jq -e '.PDK == "ihp-sg13cmos5l" and .PDK_VERSION == "e73adb4045731ddec21634146d536380057f6a26"' pdk.json
 
   precheck:
     needs: gds
