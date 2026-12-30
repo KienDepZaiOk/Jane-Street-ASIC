@@ -1,0 +1,146 @@
+[
+  {
+    "name": "uart-tx-115200",
+    "words": 22,
+    "sha256": {
+      "uart-tx-115200.wave": "067792860f8caced04af6fa7ea3a035f31538e3f7b8b37892f2b0ff8099a2f40",
+      "uart-tx-115200.hex": "781f7b59db5a5baa63986333c171e4be9d330fef21d6355b58aef4c4f2fe69cf"
+    }
+  },
+  {
+    "name": "uart-tx-57600",
+    "words": 22,
+    "sha256": {
+      "uart-tx-57600.wave": "7fbcbea7eca9777127b26d3097dd3ceda0a22e2d03494ed4d759d22463085b8b",
+      "uart-tx-57600.hex": "e5386a684eee2f595f547f7613c5c1014339cb94108a73da04ab772040bd4abe"
+    }
+  },
+  {
+    "name": "uart-rx",
+    "words": 40,
+    "sha256": {
+      "uart-rx.wave": "690b3c491f42f44850cf9574ded8cdb5c0a409dd5a0588a4b4e61e1b8cf99820",
+      "uart-rx.hex": "3daae1543a6dfc2910e48dafb5317bfc7a1e4aac9248b807f67e41ba81874403"
+    }
+  },
+  {
+    "name": "spi-mode0",
+    "words": 54,
+    "sha256": {
+      "spi-mode0.wave": "ab454d7e3dc631bfba69b73a0fa46aa5ff6c1511ced1efebeb7ee795e9ddb589",
+      "spi-mode0.hex": "3477b8c4f74a0cc3154415433b5135ae7006e4a983111c4199ba5f82bba989b4"
+    }
+  },
+  {
+    "name": "spi-mode1",
+    "words": 54,
+    "sha256": {
+      "spi-mode1.wave": "b7660adfa2a744c78a7b66cc7b810b1f33c12e8c0d6c020e9aebb179e81ee7bf",
+      "spi-mode1.hex": "c6a5abac2d14767d2d735677c17a397a972e476d0c2ef5e8dd781a4196d1a985"
+    }
+  },
+  {
+    "name": "spi-mode2",
+    "words": 54,
+    "sha256": {
+      "spi-mode2.wave": "0995292a2a57b250c1d652bef69870f976ad91c283cc67eadbae10b8f634e277",
+      "spi-mode2.hex": "2b6e4ac4fa2f650da96354644cb469a35377400bd774a0bef40a3ff9292237d8"
+    }
+  },
+  {
+    "name": "spi-mode3",
+    "words": 54,
+    "sha256": {
+      "spi-mode3.wave": "c79c75d6e1889176a9077539610ec178e8620f779e3eb83107caeea6cfa74f9a",
+      "spi-mode3.hex": "e82a5b20ad8f764746e73f7cebe56f319404df4bd2bed58f25a05d823fa71dcf"
+    }
+  },
+  {
+    "name": "i2c-write",
+    "words": 69,
+    "sha256": {
+      "i2c-write.wave": "2ed386601a00b4cabcfe4dff01bda8716ec505742a14a231dae323f6aa420a1f",
+      "i2c-write.hex": "9e0ca6d65f052a81b848ed26bba639e669ab690740336d9bdf2ec07dd8bcba7b"
+    }
+  },
+  {
+    "name": "i2c-read",
+    "words": 75,
+    "sha256": {
+      "i2c-read.wave": "9067bc83be0b692d23a689e398e62a31a22bdba6cca85055cd0bd6b1c211cf3c",
+      "i2c-read.hex": "625668592d02b539c4a7dd5ccc96767d92bd72a58d3dcc3763b0401337e90aba"
+    }
+  },
+  {
+    "name": "i2c-repeated-read",
+    "words": 110,
+    "sha256": {
+      "i2c-repeated-read.wave": "4f36e5879db121035c99faec327e9de36ffc9146cb790e1fcac8dbf4c4b0e603",
+      "i2c-repeated-read.hex": "ebd4384da1fd8b63899f4a19f78546749cf5272affaa14f550d7551dd9259f2a"
+    }
+  },
+  {
+    "name": "manchester-tx",
+    "words": 37,
+    "sha256": {
+      "manchester-tx.wave": "da9951031c88f37e94393a6354f217577ac654e314c96dfc99a033d73ca54f88",
+      "manchester-tx.hex": "344df0cd52d8911cae2d6736e28d7496497c665ded24fd26d111dc88b3ef2d62"
+    }
+  },
+  {
+    "name": "manchester-rx",
+    "words": 39,
+    "sha256": {
+      "manchester-rx.wave": "c932872add01cbe3e6b73d56e615c8bfd76e1eaa0ef796b06e8b49a367565926",
+      "manchester-rx.hex": "9221bdad838b0961447d57fb5e64cf42a590fd410b8059842179518cc3af941b"
+    }
+  },
+  {
+    "name": "dshot-tx-150",
+    "words": 35,
+    "sha256": {
+      "dshot-tx-150.wave": "c1fe1d7d5cddebe91cf9b9c2cd0cd2282a9fda7f7f4fd7936b4efce68ea26e92",
+      "dshot-tx-150.hex": "0461f9585ea23878168a7239c696ab7865bd6f283612194ed7760ced83d947fd"
+    }
+  },
+  {
+    "name": "dshot-rx-150",
+    "words": 52,
+    "sha256": {
+      "dshot-rx-150.wave": "d6db4f68bb008be47b4c1ce47c6e06760be60b1189b6d64e2aeb04a5e6bf1d23",
+      "dshot-rx-150.hex": "7646cf8c25bb24717deb419cedaa56c89f7fd91b66c33c763121c976c7379a8a"
+    }
+  },
+  {
+    "name": "dshot-tx-300",
+    "words": 35,
+    "sha256": {
+      "dshot-tx-300.wave": "937ef6783661ed496b7f917c7f3d68e3bd9a3f9eddacb78642f38880a0bc3ee2",
+      "dshot-tx-300.hex": "9e9e57610fa7d81d88b132579f9282d1a584356acd0c6b8617b4b2c7ed480434"
+    }
+  },
+  {
+    "name": "dshot-rx-300",
+    "words": 52,
+    "sha256": {
+      "dshot-rx-300.wave": "139c2515c59c8eaaa73ce06380af930e41dfadbb992751c8f729bdb60ecdc806",
+      "dshot-rx-300.hex": "fdd06e715c24e4b4ca5cea11a49a0dcb7e47e48dd24201fbfd33e973ae297124"
+    }
+  },
+  {
+    "name": "dshot-tx-600",
+    "words": 35,
+    "sha256": {
+      "dshot-tx-600.wave": "ffccefec48c89082c633aaf159d84f5ab2be5841e69b50defd07a70bf089e45d",
+      "dshot-tx-600.hex": "6f323ea6c99811cdf1d1827e6c99a862a910df7e1225f438c47fcab05bc793ce"
+    }
+  },
+  {
+    "name": "dshot-rx-600",
+    "words": 52,
+    "sha256": {
+      "dshot-rx-600.wave": "5260cc27eed7e0941f7340f318e59fe3a9018c21f3339de1c999318e0a32239a",
+      "dshot-rx-600.hex": "31e05c7fc9f9ff13c05c8131ebfb4e25da4f207d25d377fb9de8064add3855c3"
+    }
+  }
+]

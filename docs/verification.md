@@ -22,6 +22,16 @@ matching nominal clock, and no general clock recovery is implemented.
 
 ## Evidence and scope
 
+The current physical release is `b7069fe`, with 24 passing functional
+tests, three induction proofs and an injected fault counterexample.
+The exact GDS passed 10/10 Tiny Tapeout checks and full transistor LVS
+using the original foundry reference. The extracted design closes at
+50 MHz with zero slew, capacitance and fanout violations. See the
+[current release audit](submission-readiness.md) and
+[physical replay](physical-replay.md) for evidence and scope.
+
+The table below records earlier verification milestones.
+
 | Check | Result | Local checkpoint |
 | --- | --- | --- |
 | Pin-level RTL and gate regression | 8/8 at each of RTL, synthesis and routed functional stages | `ca53f79` |

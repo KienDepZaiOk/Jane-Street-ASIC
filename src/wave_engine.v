@@ -19,9 +19,8 @@ module wave_engine (
     localparam [3:0] OP_SET = 4'h1, OP_WAIT = 4'h2, OP_JUMP = 4'h3;
     localparam [3:0] OP_WAIT_PIN = 4'h4, OP_SAMPLE = 4'h5, OP_STORE = 4'h6;
     localparam [3:0] OP_OD = 4'h7, OP_BRANCH_SAMPLE = 4'h8;
-    reg [23:0] memory [0:127];
     reg [127:0] written;
-    reg [23:0] instruction;
+    wire [23:0] instruction;
     reg [6:0] pc;
     reg execute;
     reg [11:0] delay_left;
@@ -38,12 +37,14 @@ module wave_engine (
     wire [6:0] write_address = store ? instruction[6:0] : host_address;
     assign read_word = word_valid ? instruction : 24'b0;
 
-    // Registered read port leaves room for a synchronous memory implementation.
+    program_store memory (
+        .clk(clk), .write_enable(accept_write || store),
+        .write_address(write_address), .write_data(store ? {14'b0, samples} : write_data),
+        .read_address(memory_address), .read_data(instruction)
+    );
+
     // Reset clears validity while leaving the data array uninitialized.
     always @(posedge clk) begin
-        if (accept_write || store)
-            memory[write_address] <= store ? {14'b0, samples} : write_data;
-        instruction <= memory[memory_address];
         if (reset)
             written <= 128'b0;
         else if (accept_write || store)

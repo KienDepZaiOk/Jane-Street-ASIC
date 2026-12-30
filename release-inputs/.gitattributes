@@ -1,0 +1,5 @@
+# Preserve signed-off bytes on every checkout, including Windows.
+*.gds binary
+*.lef binary
+*.v binary
+SHA256SUMS text eol=lf

@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v wave_engine.v
+PROJECT_SOURCES = project.v wave_engine.v program_store.v
 
 ifneq ($(GATES),yes)
 

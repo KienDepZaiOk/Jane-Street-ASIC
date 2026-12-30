@@ -136,6 +136,25 @@ async def loader_rejects_bad_frames_and_resets(dut):
     await frame(dut, START, 9)
     assert int(dut.running.value) == 0
 
+    # STORE can overwrite the next instruction, its own address, or the
+    # wrapped fetch address. All three must observe the new contents.
+    for start_address, code, target in (
+        (0, "SAMPLE 2\nSTORE 2\nSET 0, 4097\nHALT", 2),
+        (0, "SAMPLE 2\nSTORE 1\nJUMP 1", 1),
+        (126, "SAMPLE 2\nSTORE 0", 0),
+    ):
+        await reset(dut)
+        await frame(dut, WRITE, 0, assemble("SET 0, 4097")[0], inputs=RX)
+        for offset, word in enumerate(assemble(code)):
+            await frame(dut, WRITE, start_address + offset, word, inputs=RX)
+        await frame(dut, START, start_address, inputs=RX)
+        await ClockCycles(dut.clk, 20)
+        assert int(dut.running.value) == 0
+        assert int(dut.uo_out.value) & 1
+        assert await frame(dut, READ, target, inputs=RX) == 0x200
+        await reset(dut)
+        assert await frame(dut, READ, target) == 0
+
     words = assemble("loop: SET 0, 4097\nWAIT 2\nJUMP loop")
     await load(dut, words)
     await frame(dut, START)

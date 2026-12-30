@@ -14,18 +14,26 @@ loading a program through the host interface.
 | I²C | 100/400 kHz, single-byte read/write, repeated START, clock stretch |
 | Manchester | Fixed-length transmit/receive, 1 Mbit/s, symbol checking |
 | DShot | Non-inverted 150/300/600 kbit/s frames, host checksum validation |
-| CMOS5L physical | 8 × 4 tiles, routed cell area 0.3923 mm², setup/hold slack +8.307/+0.129 ns |
+| CMOS5L physical | 8 × 4 tiles, routed cell area 0.357816 mm², setup/hold slack +5.435/+0.100 ns |
 
-The physical layout passed all ten Tiny Tapeout prechecks and LVS, and
-the independently rebuilt geometry matches the original. Protocol
-behavior was verified in RTL and zero-delay gate-level simulation;
-fabricated chip interoperability remains to be measured.
+The signed-off layout passed all ten Tiny Tapeout prechecks and strict
+transistor-level LVS. Protocol behavior was verified in RTL and
+zero-delay gate-level simulation. Fabricated chip interoperability
+remains to be measured.
 
 Start with the [architecture, ISA, pin reference and loader guide](docs/info.md).
 The [verification and design write-up](docs/verification.md) covers the
 physical implementation, verification results, limits and AI-use disclosure.
 The [local submission-readiness checklist](docs/submission-readiness.md)
 maps the competition requirements to the verified artifacts.
+
+## Signed-off physical candidate
+
+Tag `cmos5l-incremental-store-verified` identifies the signed-off
+hardware. The incremental repair reduces routed cell area by 3.46%
+relative to the earlier `cmos5l-enabled-map-verified` checkpoint and
+closes slew, capacitance and fanout at all three extracted corners.
+[PROGRESS.md](PROGRESS.md) records the exact artifact hashes.
 
 ## Reproduce the demonstrations
 

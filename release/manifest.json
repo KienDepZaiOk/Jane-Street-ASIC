@@ -1,0 +1,18 @@
+{
+  "source_release_commit": "486e42a1f4d8aa69ebde4a46028ada9749e00e10",
+  "frozen_hardware_commit": "b7069fe97f3ff15b7526513135ad65589c7c0394",
+  "frozen_hardware_tag": "cmos5l-incremental-store-verified",
+  "release_tag": "cmos5l-p0-local-release",
+  "public_main_audited": "f0e3b7baf7d4991d6a3a9cab8f69eb9178ad3117",
+  "pdk": "ihp-sg13cmos5l",
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "tools_revision": "a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd",
+  "signed_off_artifacts": {
+    "tt_um_janestreet_wave_engine.gds": "f391f93b48d5f0172504d83ba545c6c35dbc2a4946b12121b8633238aa0f9f62",
+    "tt_um_janestreet_wave_engine.lef": "71e3c40c1e54d0d3e88cc2fc544a55bbd9246afad55e6f224cc0125f44631fd5",
+    "tt_um_janestreet_wave_engine.v": "2b4cbeb007a1e503384f9905cb0e8399f9044fc14a12652144b43a79dd393917"
+  },
+  "precheck_gds_sha256": "f391f93b48d5f0172504d83ba545c6c35dbc2a4946b12121b8633238aa0f9f62",
+  "archived_synthesis_gate_sha256": "eba7282a035f1a8130f247140c82b9da2152c60a8f81824983bfc805fe2f84b5",
+  "hosted_custom_gds_ci": "unverified"
+}

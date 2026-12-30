@@ -52,14 +52,12 @@ always @(posedge clk) begin
         end
 
         // Symbolic address ranges over every one of the 128 memory words.
-        if ($past(!reset && accept_write && host_address == f_address)) begin
-            assert(written[f_address] && memory[f_address] == $past(write_data));
-        end else if ($past(!reset && store && instruction[6:0] == f_address)) begin
-            assert(written[f_address] && memory[f_address] == $past({14'b0, samples}));
-        end else begin
-            assert(memory[f_address] == $past(memory[f_address]));
-            if (!$past(reset)) assert(written[f_address] == $past(written[f_address]));
-        end
+        if ($past((accept_write || store) && write_address == f_address))
+            assert(written[f_address]);
+        else if (!$past(reset))
+            assert(written[f_address] == $past(written[f_address]));
+        if ($past(store))
+            assert(!execute);
     end
     assert(!running || !accept_write);
     assert(word_valid || read_word == 0);

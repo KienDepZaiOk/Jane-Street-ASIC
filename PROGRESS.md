@@ -288,7 +288,7 @@ export PDK_ROOT=/root/.cache/janestreet-pdk/ciel/ihp-sg13/versions/e73adb4045731
 librelane --container-no-tty --containerized --manual-pdk \
   --pdk-root "$PDK_ROOT" --pdk ihp-sg13cmos5l --run-tag current-lvs \
   --with-initial-state src/runs/i2c-precheck/05-magic-writelef/state_out.json \
-  --initial-state-element-override gds=/mnt/d/JaneStreet/runs/current-checkpoint/artifacts/tt_um_janestreet_wave_engine.gds \
+  --initial-state-element-override "gds=$PWD/runs/current-checkpoint/artifacts/tt_um_janestreet_wave_engine.gds" \
   --override-config MAGIC_EXT_USE_GDS=true \
   --from Magic.SpiceExtraction --to Checker.LVS src/config_merged.json
 librelane --container-no-tty --containerized --manual-pdk \
@@ -529,3 +529,19 @@ The local checkpoint is `competition-local-ready`. The next proposed
 step is Kien's review of the local release and approval of publication
 and submission when ready. No changes to hardware or external interfaces
 were made during these four milestones.
+
+## CMOS5L signed-off release
+
+The signed-off incremental store uses 357,816 µm² of routed cells
+before filler in the existing 8 × 4 allocation. The 50 MHz extracted
+setup and hold margins are +5.435077 ns and +0.099608 ns. Slew,
+capacitance, fanout, routing and antenna checks have zero violations.
+Both power grids are connected. The same GDS passed full transistor
+LVS against the unmodified reference and all ten Tiny Tapeout prechecks.
+The local signoff included 24 functional results, three formal proofs,
+an injected fault control and 18 demo image checksums.
+
+The public custom-GDS workflow packages the original GDS, LEF and
+logical Verilog from `release-inputs/`. Their identities are pinned in
+`release-inputs/SHA256SUMS`. See the [release audit](docs/submission-readiness.md)
+and [physical replay](docs/physical-replay.md).

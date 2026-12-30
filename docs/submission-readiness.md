@@ -1,47 +1,64 @@
-# Local submission-readiness audit
+# Local submission package
 
-This checklist follows the [Jane Street/Tiny Tapeout competition requirements](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
-The original verified physical revision is `ca53f79`; later milestones
-add the documentation, example replay and evidence tooling.
+The physical release is `b7069fe97f3ff15b7526513135ad65589c7c0394`, tagged
+`cmos5l-incremental-store-verified`. This package adds verification and
+replay instructions. The original GDS, LEF, logical netlist and RTL are
+the signed-off deliverables. The package's `release.json` and `SHA256SUMS`
+pin their identities.
 
-| Requirement | Local evidence |
+| Competition requirement | Local evidence |
 | --- | --- |
-| IHP 130 nm CMOS5L and 8 × 4 tiles | `info.yaml`, `src/config.json`, physical resolved configuration |
-| Open-source RTL and license | `src/`, Apache 2.0 `LICENSE` |
-| General-purpose programmable engine | Architecture and nine-instruction reference in [info.md](info.md) |
-| UART, SPI, I²C and further protocol examples | [demonstrations.md](demonstrations.md), `tools/demo.py`, assembler and generators |
-| Tests and verification write-up | [verification.md](verification.md), `test/`, formal proof harness |
-| Passing GDS and precheck | Exact GDS and 10/10 precheck in `runs/competition-evidence/` |
-| Gate-level functional simulation | 8/8 post-synthesis and 8/8 post-route report sets |
-| AI-use disclosure | [verification.md](verification.md#ai-use-disclosure) |
+| Open-source CMOS5L design in 8 × 4 tiles | Apache 2.0 license, `info.yaml`, `src/` and the verified layout |
+| General-purpose programmable engine and toolchain | [Architecture, ISA and loader](info.md), `tools/assemble.py` and [example programs](demonstrations.md) |
+| Publicly reviewable verification and AI-use disclosure | [Verification write-up](verification.md) and machine-readable bundle reports |
+| Passing Tiny Tapeout GDS and precheck | Exact original GDS in `signoff/artifacts/` and 10/10 prechecks in `signoff/checks/` |
+| Gate-level functional tests | Eight archived post-synthesis and eight archived post-route cases, plus eight RTL cases |
 
-The local audit extracts a Git source archive into a clean directory and
-generates and replays all 18 examples without relying on the working
-tree's generated programs or simulator build. It reruns both formal
-proofs and checks frozen source identity. `tools/audit_package.py`
-checks the selected evidence manifest, six exact physical artifact
-hashes, regression test identities, three DRC report databases, ten
-prechecks, LVS error counters, extracted timing, formal proof verdicts
-and the independently generated example hashes.
+The [competition rules](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/) and [organizer announcement](https://blog.janestreet.com/protocol-emulator-asic-competition/) specify a public repository and submission by January 18, 2027 at 11:59 p.m. AoE.
+
+## Audit and replay
+
+From the source checkout, run `python tools/audit_signed_off.py /path/to/bundle`.
+It checks the file inventory, signed-off hashes, regression identities,
+formal verdicts, image content, extracted timing, strict LVS, DRC and grid
+evidence. The `signoff/` directory contains the original reports. The
+`replay/` directory contains new clean-source demo and formal results and
+the physical replay comparison. The three simulation stages and full
+physical signoff refer to the original released netlists and GDS.
+
+With Python 3.14.4, Icarus Verilog 12.0, cocotb 2.1.0 and GNU Make:
 
 ```sh
-python tools/audit_package.py runs/competition-evidence \
-  runs/competition-release/fresh-demo runs/competition-release/fresh-proofs
+python tools/demo.py /new/path/demo --simulate
+cmp /new/path/demo/manifest.json /path/to/bundle/signoff/checks/demo-manifest.json
+python test/formal/prove.py --yosys yowasp-yosys --output /new/path/proofs --fault-control
 ```
 
-The local release bundle includes a source archive, indexed physical
-artifacts and evidence, clean-room results and a release checksum
-manifest. Generated run directories and machine caches are excluded.
+The formal replay used Yosys 0.63 (`70a11c6bf`). The eight new RTL tests
+use freshly generated images. For an independent rerun on an archived
+gate netlist, copy it to `test/gate_level_netlist.v`, set `PDK_ROOT` to
+the pinned CMOS5L installation and run `make -C test GATES=yes FST=-none`.
+The archived routed Verilog in `signoff/artifacts/` is the unpowered
+logical netlist used for gate simulation. The original synthesized
+Verilog is included under `replay/reference/`.
 
-## Remaining entrant actions and limitations
+## Physical ECO and custom GDS path
 
-- Review the project author/team identity in `info.yaml` and the AI-use
-  disclosure. The current author field uses the generic project contributor name.
-- Approve the public repository push and confirm the public workflow or
-  supported local GDS submission route before providing the repository link.
-- Complete the competition submission form once available. The published
-  deadline is January 18, 2027.
-- Actual silicon and external device interoperability remain unmeasured.
-  The local GDS, DRC, LVS, static timing and functional simulations are
-  complete evidence for the frozen design. The public CI workflow is
-  pending the authorized publication step.
+See [the physical replay](physical-replay.md) for the toolchain, starting
+database, incremental changes, exact byte comparisons and verification
+commands. The stock workflow hardens the base RTL. The released layout
+includes the additional physical ECO, so the exact signed-off layout
+should be deployed with Tiny Tapeout's custom GDS action.
+
+The [repository workflow](../.github/workflows/gds.yaml) packages the three
+files in `release-inputs/`. It tests the downloaded `tt_submission`
+artifact against their checksum file and runs Tiny Tapeout precheck and
+gate simulation on that submission. Review the workflow run associated
+with the exact release commit before submission. The local release
+bundle separately preserves the original check reports and portable
+physical replay input. [Custom GDS action](https://github.com/TinyTapeout/tt-gds-action/blob/ttihp27a/custom_gds/action.yml)
+
+## Remaining release actions
+
+- Confirm the entrant identity. `info.yaml` currently uses a generic contributor name.
+- Review the hosted results and complete the contest submission. Silicon and external-device interoperability remain unmeasured.
