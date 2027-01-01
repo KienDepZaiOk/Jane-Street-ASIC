@@ -545,3 +545,92 @@ The public custom-GDS workflow packages the original GDS, LEF and
 logical Verilog from `release-inputs/`. Their identities are pinned in
 `release-inputs/SHA256SUMS`. See the [release audit](docs/submission-readiness.md)
 and [physical replay](docs/physical-replay.md).
+
+## P1 I²C to bidirectional PS/2 reconfiguration
+
+The isolated P1 branch starts at public `cmos5l-p0-public`. The 81-word
+PS/2 host image replaces an I²C write program on the same two open-drain
+pins without reset. The independent peer checks framing, command data,
+parity, clock ownership and inhibit timing. The engine captures two
+peer response values, rejects missing ACK and a bad start bit on-chip,
+and exposes a corrupt parity sample for host validation.
+
+All 9 RTL and 9 routed functional tests passed. `runs/p1-demo/rtl-results.xml`
+holds the RTL run. `runs/gate-a/`, `runs/gate-b/`, and
+`runs/gate-ps2-final/` hold the three routed runs with 5, 3, and 1 passes.
+The 18 earlier demo checksums match `release/demo-manifest.json` and
+three formal proofs pass with the expected injected-fault failure in
+`runs/formal.log`. The PS/2 reply results and event counts agree between
+RTL and gate traces. The GDS, LEF, and netlist hashes in
+`release-inputs/SHA256SUMS` still match P0. See the
+[simulated switching demo and replay instructions](docs/ps2-switch.md).
+
+Local checkpoint `p1-ps2-verified` points to
+`09b19620ecc990021bda704c572aa6209a4527c2`. The next P1 milestone is the
+timing-aware compiler.
+
+## P1 timing-aware protocol compiler
+
+The verified software checkpoint `p1-compiler-verified` adds a JSON
+compiler with explicit sparse host writes, memory allocation, controlled
+cycle bounds and external-wait dependencies. It rejects code and data
+overlap, excess memory, invalid operands, undefined or backward targets,
+fallthrough beyond code, and unprovable requested cycle constraints.
+See the [compiler and replay instructions](docs/protocol-compiler.md).
+
+The PS/2 generator now uses the compiler. All 256 command values produce
+the same instruction words as the assembler generator at `p1-ps2-verified`.
+The demonstrated Echo uses 81 code words and three result words, with 44
+free. Its controlled path to HALT takes 6132–6252 cycles. Its 48 peer-level
+checks can add external wait time. SHA-256 of the 243 packed instruction
+bytes is `2c744ac19e102f196d3f130dbba422b21649bc5580198d1b28693742f769efbe`.
+
+- `python -m unittest discover -s test -p test_compile_protocol.py` passed
+  all nine compiler tests, including malformed inputs and the PS/2 image hash.
+- Ten RTL cases passed in `runs/compiler-final-rtl/rtl-results.xml`. The new
+  case observes the predicted 12-cycle output transition, a deliberate input
+  stall, the four controlled cycles after synchronization and sparse result
+  and data readback through the real loader.
+- The same compiler case passed against the frozen P0 routed netlist in
+  `runs/gate-compiler-final/test/results.xml`. The other nine routed cases
+  are the preceding milestone's runs on the same netlist and input images.
+- The three formal proofs and the expected injected fault counterexample
+  are in `runs/compiler-final-formal.log` (Yosys 0.55). The same RTL and
+  proof inputs passed with Yosys 0.63 at the PS/2 checkpoint. The 18 original
+  program images and assembly sources reproduce all 36 file hashes in the
+  P0 manifest.
+- `sha256sum -c release-inputs/SHA256SUMS` from `release-inputs/` verifies the
+  frozen GDS, LEF and netlist. The relevant Git trees match `cmos5l-p0-public`.
+  P0 extracted setup and hold margins are +5.435077 ns and +0.099608 ns at
+  50 MHz, with 357,816 µm² of routed cells before filler. These are the
+  existing signoff measurements for the exact release artifacts.
+
+P1 is complete locally. P2 awaits separate direction.
+
+## P3 submission candidate
+
+The candidate starts from the published P0 commit and imports the verified
+P1 software, peer tests and documentation. P0, P1, and P2 retain their
+original checkpoints. The candidate's RTL, pin metadata, proof inputs,
+custom GDS workflow and all three physical artifacts match P0 exactly.
+
+`python tools/replay_submission.py runs/submission-replay` ran from a clean
+export. It passed ten RTL cases, produced the annotated I²C-to-PS/2 trace
+and reproduced 18 original images and the 81-word PS/2 Echo. The compiler
+rejected an impossible cycle deadline. Nine compiler tests passed. Yosys
+0.63 proved engine, loader and store properties and detected the injected
+write-guard fault. The compiler timing case passed a fresh routed replay.
+The eight earlier routed cases and PS/2 routed trace apply to the identical
+P1 test, software and gate netlist and are retained in the review package.
+
+Hosted P0 run `52764712449` had five successful jobs, eight passing gate
+cases, and ten passing prechecks with zero CMOS5L DRC markers. The three
+files from hosted artifact `18245948723` match `release-inputs/SHA256SUMS`.
+The local P0 evidence audit also passed all 104 hashed files. Extracted
+50 MHz signoff remains +5.435077 ns setup and +0.099608 ns hold with
+357,816 µm² routed cell area before filler.
+
+Local candidate tag `p3-submission-ready` identifies the source for
+review. The form draft, source archive, immutable P0 bundle and replay
+evidence are in the separate local review package. Entrant confirmations,
+publication approval and the candidate's own hosted run precede filing.

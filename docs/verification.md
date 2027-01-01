@@ -14,6 +14,10 @@ be expressed using the generic operations.
 The [ISA and host reference](info.md) describes every instruction;
 the [examples](demonstrations.md) demonstrate UART, SPI, I²C,
 Manchester and conventional DShot frames on the same physical design.
+The [PS/2 switching replay](ps2-switch.md) demonstrates a new protocol
+on the same open-drain pair using only a new image. The
+[compiler](protocol-compiler.md) reports memory and sample timing and
+rejects a schedule it cannot prove.
 The finite program capacity limits the length of unrolled transfers.
 The design currently executes a single stream, and the program and
 result storage share the memory. The host performs higher-level
@@ -57,14 +61,13 @@ timing, metastability, and operation on fabricated silicon are pending.
 ## Physical implementation
 
 The design targets IHP SG13CMOS5L at 50 MHz, with an 8 × 4 Tiny Tapeout
-allocation. Routed standard-cell area before filler is 392,300 µm²
-(0.3923 mm²). Extracted worst setup and hold slack across the three
-corners are +8.307 ns and +0.129 ns. Routing and antenna error counts
-are zero. Area is the placed cell total; the full macro footprint
-includes routing and filler and is larger. These are ASIC measurements.
+allocation. Routed standard-cell area before filler is 357,816 µm²
+(0.357816 mm²). Extracted worst setup and hold slack across the three
+corners are +5.435077 ns and +0.099608 ns. Routing and antenna error
+counts are zero. The cell total excludes the remainder of the macro footprint.
 
 The exact prechecked GDS SHA-256 is
-`55fb92f3678617c6c6994b695da741697a110f664aaa5f0a4ad41b7e2b9d5fe9`.
+`f391f93b48d5f0172504d83ba545c6c35dbc2a4946b12121b8633238aa0f9f62`.
 The immutable PDK revision is `e73adb4045731ddec21634146d536380057f6a26`,
 LibreLane is 3.1.0rc1 and Tiny Tapeout support tools are at
 `a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd`. Precheck used KLayout 0.30.8.
@@ -75,10 +78,12 @@ independent rebuild. Later protocol examples did not change RTL.
 ## Reproduce and inspect
 
 From the source repository, install the test requirements and use
-`python tools/demo.py runs/competition-demo --simulate` for an
-image-backed full RTL regression. With Yosys installed, run
-`python test/formal/prove.py --output runs/formal-verification/proofs`.
-The GDS workflow and local hardening directions are in the README.
+`python tools/replay_submission.py runs/submission-replay` for the
+ten-case RTL regression and the annotated switch trace. With YoWASP Yosys
+0.63 installed, run `python test/formal/prove.py --yosys yowasp-yosys
+--output runs/formal-verification/proofs --fault-control`. The three proof
+targets cover the engine, loader and store. The [release audit](submission-readiness.md)
+links the custom GDS flow and the local physical replay.
 The corresponding evidence is indexed by SHA-256 in the local
 verification package generated with `tools/package_evidence.py`.
 The archived gate-level reports are zero-delay cell-model simulations,

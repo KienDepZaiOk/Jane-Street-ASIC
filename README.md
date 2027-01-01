@@ -14,6 +14,7 @@ loading a program through the host interface.
 | I²C | 100/400 kHz, single-byte read/write, repeated START, clock stretch |
 | Manchester | Fixed-length transmit/receive, 1 Mbit/s, symbol checking |
 | DShot | Non-inverted 150/300/600 kbit/s frames, host checksum validation |
+| PS/2 | Host command and reply after firmware-only switch from I²C, simulated peer |
 | CMOS5L physical | 8 × 4 tiles, routed cell area 0.357816 mm², setup/hold slack +5.435/+0.100 ns |
 
 The signed-off layout passed all ten Tiny Tapeout prechecks and strict
@@ -26,6 +27,23 @@ The [verification and design write-up](docs/verification.md) covers the
 physical implementation, verification results, limits and AI-use disclosure.
 The [local submission-readiness checklist](docs/submission-readiness.md)
 maps the competition requirements to the verified artifacts.
+
+## Reprogram the same pins live
+
+The host runs an I²C write, reloads the same engine without resetting it,
+then exchanges a PS/2 Echo command on the same two open-drain pins. The
+[annotated trace](docs/ps2-switch.md) shows the bus behavior and the
+independent peer tests cover a missing ACK, bad start bit and bad parity.
+The [timing-aware compiler](docs/protocol-compiler.md) generates the PS/2
+program and reports controlled cycles, peer waits and memory use.
+
+```sh
+python tools/replay_submission.py runs/submission-replay
+```
+
+This command generates the I²C and PS/2 images, checks the signed-off
+example manifest, runs the pin-level RTL suite, renders the switch trace
+and saves the compiler's rejection of an impossible cycle deadline.
 
 ## Signed-off physical candidate
 
@@ -55,7 +73,7 @@ python tools/demo.py runs/competition-demo --simulate
 ```
 
 See the [demonstration guide](docs/demonstrations.md) for expected
-values and pin connections. The simulator logs and the eight-test XML
+values and pin connections. The simulator logs and the ten-case XML
 report are written into the example directory.
 
 ## Generate a UART program

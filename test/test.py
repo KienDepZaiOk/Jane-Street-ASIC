@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from fractions import Fraction
+import json
 import os
 from pathlib import Path
 import random
@@ -13,8 +14,11 @@ from cocotb.utils import get_sim_time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from assemble import assemble
+from compile_protocol import compile_protocol
 from dshot import dshot_decode, dshot_rx_source, dshot_tx_source
 from i2c_controller import i2c_source, i2c_result_byte
+from ps2 import ACK, REPLY, START_BIT, decode_reply, ps2_image
+from ps2_peer import Peer
 from manchester import manchester_decode, manchester_rx_source, manchester_tx_source
 from spi_controller import spi_result_byte, spi_source
 from uart_rx import uart_rx_source
@@ -281,7 +285,7 @@ async def spi_controller_transfers_full_duplex_in_all_four_modes(dut):
         dut._log.info("Verified SPI mode %d at 1 MHz", mode)
 
 
-async def i2c_target(dut, segments, stretch_ticks=0):
+async def i2c_target(dut, segments, stretch_ticks=0, trace=None):
     """Resolve the pulled-up bus and emulate a target on each transfer edge."""
     sda, scl = 1, 2
     previous = sda | scl
@@ -309,6 +313,9 @@ async def i2c_target(dut, segments, stretch_ticks=0):
                 target_scl = 0
 
         bus = ~(controller | target_sda | target_scl) & 3
+        if trace is not None and bus != previous:
+            trace.append([int(get_sim_time(unit="ns")), "I2C bus edge", bus,
+                          controller, target_sda | target_scl])
         clock_high = bool(bus & scl)
         prior_clock_high = bool(previous & scl)
         if clock_high and prior_clock_high and (bus ^ previous) & sda:
@@ -417,6 +424,105 @@ async def i2c_controller_checks_ack_nack_repeated_start_and_clock_stretch(dut):
     await frame(dut, START)
     assert int(dut.uio_oe.value) == 3
     await reset(dut)
+
+
+@cocotb.test()
+async def same_pins_i2c_then_bidirectional_ps2(dut):
+    await initialize(dut)
+    dut.uio_in.value = 3
+    i2c_trace = []
+    await load(dut, assemble(i2c_source(0x52, "write", 0x96)))
+    i2c = cocotb.start_soon(i2c_target(dut, [[("write", 0xA4, 0), ("write", 0x96, 0)]], trace=i2c_trace))
+    await frame(dut, START)
+    await with_timeout(i2c, 2, "ms")
+    await with_timeout(FallingEdge(dut.running), 100, "us")
+    assert not (await frame(dut, READ, 126)) & 512
+
+    ps2_traces = []
+    command = 0xEE
+    words = [int(record["word"], 16) for record in ps2_image(command)["writes"]]
+    await load(dut, words)  # No reset or pin change.
+    for response, fault in [(0xEE, None), (0xA7, None), (0x35, "parity"), (0xEE, "ack"), (0xEE, "start")]:
+        for slot in (ACK, START_BIT, REPLY):
+            await frame(dut, WRITE, slot, 0xFFFFFF)
+        edges = []
+        peer = cocotb.start_soon(Peer(dut, edges).exchange(command, response, fault))
+        await frame(dut, START)
+        await with_timeout(peer, 4, "ms")
+        assert not int(dut.running.value) and not int(dut.uio_oe.value)
+        ack, start, reply = [await frame(dut, READ, slot) for slot in (ACK, START_BIT, REPLY)]
+        assert (ack >> 9) & 1 == int(fault == "ack")
+        if fault in ("ack", "start"):
+            assert reply == 0xFFFFFF
+            assert start == 0xFFFFFF if fault == "ack" else start & 512
+        else:
+            assert start & 512 == 0
+            if fault == "parity":
+                try:
+                    decode_reply(reply)
+                except ValueError as error:
+                    assert "parity" in str(error)
+                else:
+                    raise AssertionError("Host accepted a corrupt reply")
+            else:
+                assert decode_reply(reply) == response
+        ps2_traces.append({"command": command, "peer_response": response, "fault": fault,
+                           "ack_word": ack, "start_word": start, "reply_word": reply, "edges": edges})
+
+    if filename := os.getenv("WAVE_PS2_TRACE"):
+        Path(filename).write_text(json.dumps({"columns": ["ns", "event", "bus", "host_low", "peer_low"],
+                                             "i2c": i2c_trace, "ps2": ps2_traces}, indent=2) + "\n")
+
+
+@cocotb.test()
+async def compiled_program_matches_cycle_schedule_and_sparse_writes(dut):
+    await initialize(dut)
+    image = compile_protocol({
+        "steps": [{"op": "drive", "low": 1, "cycles": 5, "at_cycle": 0},
+                  {"op": "delay", "cycles": 7},
+                  {"op": "drive", "low": 2, "cycles": 2, "at_cycle": 12},
+                  {"op": "await", "input": "ui[3]", "level": 1, "cycles": 4},
+                  {"op": "drive", "low": 1, "cycles": 2},
+                  {"op": "capture", "input": "ui[3]", "cycles": 2},
+                  {"op": "save", "result": "capture"}, {"op": "stop"}],
+        "data": {"marker": {"address": 63, "word": 0x123456}},
+        "results": {"capture": {"address": 120, "initial": 0xffffff}},
+    })
+    for record in image["writes"]:
+        await frame(dut, WRITE, record["address"], int(record["word"], 16))
+    assert await frame(dut, READ, 120) == 0xffffff
+
+    async def observe_start():
+        transitions = []
+        for mask in (1, 2):
+            while True:
+                await RisingEdge(dut.clk)
+                await ReadOnly()
+                if int(dut.uio_oe.value) == mask:
+                    transitions.append(get_sim_time(unit="ns"))
+                    break
+        return transitions
+
+    observer = cocotb.start_soon(observe_start())
+    await frame(dut, START, image["entry_address"])
+    first, second = await with_timeout(observer, 20, "us")
+    assert second - first == image["timing"]["instructions"][2]["min_controlled_cycle"] * CLOCK_NS
+    await ClockCycles(dut.clk, 30)
+    await FallingEdge(dut.clk)
+    assert int(dut.running.value) == 1 and int(dut.uio_oe.value) == 2
+    dut.ui_in.value = CS_N | RX
+    release = get_sim_time(unit="ns")
+    # The external change precedes the first synchronizer edge by half a cycle.
+    # The engine observes the synchronized result two rising edges later.
+    wait_cycles = image["timing"]["instructions"][3]["controlled_cycles_to_successor"]
+    for cycle in range(wait_cycles + 3):
+        await RisingEdge(dut.clk)
+        await ReadOnly()
+        assert int(dut.uio_oe.value) == (1 if cycle == wait_cycles + 2 else 2)
+    assert get_sim_time(unit="ns") - release == (wait_cycles + 2) * CLOCK_NS + CLOCK_NS // 2
+    await with_timeout(FallingEdge(dut.running), 2, "us")
+    assert await frame(dut, READ, 120, inputs=RX) == 0x200
+    assert await frame(dut, READ, 63, inputs=RX) == 0x123456
 
 
 @cocotb.test()
