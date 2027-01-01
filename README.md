@@ -45,6 +45,13 @@ This command generates the I²C and PS/2 images, checks the signed-off
 example manifest, runs the pin-level RTL suite, renders the switch trace
 and saves the compiler's rejection of an impossible cycle deadline.
 
+## Firmware-defined SPI trigger
+
+The [firmware-defined SPI trigger](docs/spi-trigger.md) is a P4 software
+demonstration for the same hardware. It compares a live reply against
+a reloadable masked predicate and makes the trigger decision on-chip
+without changing the SPI edge schedule.
+
 ## Signed-off physical candidate
 
 Tag `cmos5l-incremental-store-verified` identifies the signed-off
@@ -73,7 +80,7 @@ python tools/demo.py runs/competition-demo --simulate
 ```
 
 See the [demonstration guide](docs/demonstrations.md) for expected
-values and pin connections. The simulator logs and the ten-case XML
+values and pin connections. The simulator logs and the RTL regression XML
 report are written into the example directory.
 
 ## Generate a UART program

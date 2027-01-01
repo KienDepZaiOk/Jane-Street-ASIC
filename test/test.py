@@ -21,6 +21,7 @@ from ps2 import ACK, REPLY, START_BIT, decode_reply, ps2_image
 from ps2_peer import Peer
 from manchester import manchester_decode, manchester_rx_source, manchester_tx_source
 from spi_controller import spi_result_byte, spi_source
+from spi_trigger import trigger_protocol
 from uart_rx import uart_rx_source
 from uart_tx import uart_source
 
@@ -359,6 +360,93 @@ async def i2c_target(dut, segments, stretch_ticks=0, trace=None):
 
         previous = ~(controller | target_sda | target_scl) & 3
         dut.uio_in.value = previous
+
+
+@cocotb.test()
+async def firmware_spi_trigger_checks_live_peer_and_preserves_bus_timing(dut):
+    await initialize(dut)
+    profile_source = random.Random(0x91C3)
+    peer_source = random.Random(0x7805)
+    selected_mode = os.getenv("WAVE_SPI_TRIGGER_MODE")
+    assert selected_mode in (None, "0", "1", "2", "3")
+    traces = []
+    for mode in range(4):
+        command, reference = profile_source.sample(range(1, 255), 2)
+        masked_reference = reference ^ 1
+        profiles = [(reference, 0xff, 25), (masked_reference, 0xa5, 25), (masked_reference, 0xa5, 6)]
+        # The firmware images are fixed before the independent peer selects its bytes.
+        images = [compile_protocol(trigger_protocol(command, value, mask, mode, period))
+                  for value, mask, period in profiles]
+        peer_bytes = list(dict.fromkeys([reference, masked_reference, reference ^ 0x80,
+                                        masked_reference ^ 2, 0, 255, *peer_source.sample(range(256), 3)]))
+        if selected_mode is not None and mode != int(selected_mode):
+            continue
+        decisions, loaded = [], {}
+        for (value, mask, half), image in zip(profiles, images):
+            writes = image["writes"]
+            for record in writes:
+                address, word = record["address"], int(record["word"], 16)
+                if address == 127 or loaded.get(address) != word:
+                    await frame(dut, WRITE, address, word)
+                    loaded[address] = word
+            assert await frame(dut, READ, 127) == 0xffffff
+            assert await frame(dut, READ, 126) == 0x56a309
+            decisions.append({})
+            for response in peer_bytes:
+                transitions = []
+
+                async def monitor():
+                    previous = int(dut.uo_out.value) & 15
+                    while True:
+                        await RisingEdge(dut.clk)
+                        await ReadOnly()
+                        pins = int(dut.uo_out.value) & 15
+                        if pins != previous:
+                            transitions.append((int(get_sim_time(unit="ps")), pins))
+                            previous = pins
+
+                observer = cocotb.start_soon(monitor())
+                peer = cocotb.start_soon(spi_peripheral(dut, mode, bytes([response])))
+                await frame(dut, START)
+                selected, edges, released, mosi = await with_timeout(peer, 20, "us")
+                await ClockCycles(dut.clk, 12)
+                await ReadOnly()
+                observer.cancel()
+                assert not int(dut.running.value)
+                assert mosi == [int(bit) for bit in f"{command:08b}"]
+                idle = mode >> 1
+                assert [(time - selected, level) for time, level in edges] == [
+                    (i * half * CLOCK_NS, idle ^ (i & 1)) for i in range(1, 17)]
+                assert released - selected == 17 * half * CLOCK_NS
+                selected_ps = round(selected * 1000)
+                strobe = []
+                previous = False
+                for now, pins in transitions:
+                    current = bool(pins & 8)
+                    if current != previous:
+                        strobe.append((now - selected_ps, current))
+                    previous = current
+                match = (response & mask) == (value & mask)
+                release_ps = 17 * half * CLOCK_NS * 1000
+                assert strobe == ([(release_ps, True), (release_ps + 160000, False)] if match else []), (
+                    mode, value, mask, response, strobe)
+                await Timer(1, unit="ps")
+                assert await frame(dut, READ, 127) == int(f"{response:08b}"[::-1], 2) << 2
+                decisions[-1][response] = bool(strobe)
+                traces.append({"mode": mode, "command": command, "expected": value, "mask": mask,
+                               "response": response, "half_cycles": half, "match": match,
+                               "selected_to_release_ps": release_ps,
+                               "transitions_ps": [(now - selected_ps, pins) for now, pins in transitions]})
+            assert await frame(dut, READ, 126) == 0x56a309
+            for address in (0, image["memory"]["code_words"] - 1):
+                assert await frame(dut, READ, address) == int(writes[address]["word"], 16)
+        assert decisions[0][reference] and not decisions[1][reference]
+        assert not decisions[0][masked_reference] and decisions[1][masked_reference]
+        assert decisions[1] == decisions[2]
+        dut._log.info("SPI trigger mode %d passed %d transfers at half-periods 25 and 6", mode, 3 * len(peer_bytes))
+
+    if filename := os.getenv("WAVE_SPI_TRIGGER_TRACE"):
+        Path(filename).write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
 
 
 @cocotb.test()

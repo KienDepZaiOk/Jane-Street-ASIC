@@ -634,3 +634,49 @@ Local candidate tag `p3-submission-ready` identifies the source for
 review. The form draft, source archive, immutable P0 bundle and replay
 evidence are in the separate local review package. Entrant confirmations,
 publication approval and the candidate's own hosted run precede filing.
+
+## P4 firmware-defined SPI trigger and independent timing validation
+
+The isolated P4 branch begins at public P3 commit
+`57e6eb5c64195ffbe314ea2f46d1c9574c7157b6`. A one-byte SPI firmware
+image branches on a masked live reply. A mismatch enters a timing-balanced
+copy of the remaining bus sequence. The full captured byte goes to word
+127, the guard at 126 stays intact, and only matches raise WAVE3 for eight
+clocks at chip-select release. The same response flips the decision after
+a predicate reload at the same clock rate. All four modes work at 25- and
+6-cycle half-periods in the pin-level suite.
+
+The [annotated replay](docs/spi-trigger.md) measures 8.50 µs of asserted
+chip select at a 500 ns half-period and 2.04 µs at a 120 ns half-period.
+The strobe is 160 ns at either rate. The worst case uses 66 code words and
+two reserved slots. The first replay exercised 72 transfers. The final
+replay added same-rate reprogramming as a separate check. It exercised
+108 transfers at each simulation stage, with 26 matches and 82 mismatches.
+The routed and RTL pin traces agree from chip-select assertion onward.
+
+The independent decoder and path enumerator checked 15,360 model replies,
+all 1,020 mode/mask combinations, and 4,096 branch/stall executions across
+128 constrained-random programs. Five deliberately injected errors in
+emitted words and timing reports were detected. The checker covers a
+bounded test corpus, with synchronizer behavior exercised separately
+through the RTL and routed pins.
+
+The clean-source `tools/replay_spi_trigger.py` entry point passed 11 RTL
+cases, nine compiler unit tests and seven independent checker tests. All
+18 P3 demo image hashes and the PS/2 diagram reproduced. Yosys 0.63 passed
+all three RTL induction proofs and detected the injected write-guard
+fault. The replay traces do not measure analog I/O.
+
+The full routed replay passed ten prior cases plus the new trigger case
+split across four mode runs. The XMLs are in `runs/p4-gate-prior-*/test/`
+and `runs/p4-gate-final-*/test/`. The PS/2 results and digital event
+sequences agree with the clean RTL replay. The gate runner checked the
+artifact hashes for every run. P3 RTL, pinout, physical configuration,
+workflows, GDS, LEF and netlist are unchanged. The 50 MHz extracted
+setup/hold margins remain +5.435077 ns / +0.099608 ns and the pre-filler
+routed cell area remains 357,816 µm², from the original signoff.
+
+Local checkpoint `p4-spi-trigger-verified` records the passing candidate.
+The local evidence and form draft accompany it. Published P3 remains the
+contest fallback. P4 publication and any subsequent milestone need
+separate direction.

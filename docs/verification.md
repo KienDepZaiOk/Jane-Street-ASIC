@@ -79,7 +79,7 @@ independent rebuild. Later protocol examples did not change RTL.
 
 From the source repository, install the test requirements and use
 `python tools/replay_submission.py runs/submission-replay` for the
-ten-case RTL regression and the annotated switch trace. With YoWASP Yosys
+full RTL regression and the annotated switch trace. With YoWASP Yosys
 0.63 installed, run `python test/formal/prove.py --yosys yowasp-yosys
 --output runs/formal-verification/proofs --fault-control`. The three proof
 targets cover the engine, loader and store. The [release audit](submission-readiness.md)
@@ -98,6 +98,13 @@ testbenches, formulate formal assertions and constrained-random tests,
 run and debug open-source EDA flows, evaluate area/timing tradeoffs, and
 prepare documentation. The user approved the pinout and instruction-set
 extensions and set the milestone and version-control workflow.
+
+For the [firmware-defined SPI trigger](spi-trigger.md), the agent also helped
+write the firmware generator, replay and reference checker. The reference
+decodes emitted words and enumerates paths independently of the code
+generator. It checks bounded cases and has explicit mutation controls.
+Pin-level peers and routed simulation provide separate checks on the
+branch decision and bus timing.
 Measured tool results, independent peer models, counterexamples,
 physical report databases and source-controlled checkpoints were used
 to evaluate the AI-generated work. The project write-up is a draft for

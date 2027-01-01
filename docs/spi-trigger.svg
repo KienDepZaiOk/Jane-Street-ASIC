@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1165 620">
+<style>text{font:13px monospace;fill:#13263a}.heading{font-weight:bold;font-size:17px}path{fill:none;stroke:#1d547e;stroke-width:1.5}.guide{stroke:#8797a5;stroke-dasharray:3 3}.trigger{stroke:#ac4719;stroke-width:2.4}.marker{fill:#425b72}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text class="heading" x="16" y="24">Firmware-defined SPI trigger · measured digital pin simulation</text>
+<text class="heading" x="16" y="56">A · Match, 160 ns trigger pulse</text>
+<text x="16" y="78">25 clocks/half-bit · peer 0x48 · (reply &amp; 0xFF) = 0x48</text>
+<path class="guide" d="M140.00 98 v107"/>
+<text class="marker" x="146.00" y="94" text-anchor="start">CS asserted</text>
+<path class="guide" d="M1055.00 98 v107"/>
+<text class="marker" x="1047.00" y="94" text-anchor="end">CS released</text>
+<text x="16" y="118">CS_N</text>
+<path d="M140.00 118 H1055.00 V105 H1132.78"/>
+<text x="16" y="143">SCK</text>
+<path d="M140.00 143 H193.82 V130 H247.65 V143 H301.47 V130 H355.29 V143 H409.12 V130 H462.94 V143 H516.76 V130 H570.59 V143 H624.41 V130 H678.24 V143 H732.06 V130 H785.88 V143 H839.71 V130 H893.53 V143 H947.35 V130 H1001.18 V143 H1132.78"/>
+<text x="16" y="168">MOSI</text>
+<path d="M140.00 168 H247.65 V155 H355.29 V168 H462.94 V155 H570.59 V168 H785.88 V155 H893.53 V168 H1132.78"/>
+<text x="16" y="193">TRIGGER</text>
+<path class="trigger" d="M140.00 193 H1055.00 V180 H1072.22 V193 H1132.78"/>
+<text x="140" y="222">0 µs</text>
+<text x="1055.00" y="222" text-anchor="end">8.5 µs</text>
+<text class="heading" x="16" y="248">B · Different response, same SPI edge schedule</text>
+<text x="16" y="270">25 clocks/half-bit · peer 0x49 · (reply &amp; 0xFF) = 0x48</text>
+<path class="guide" d="M140.00 290 v107"/>
+<text class="marker" x="146.00" y="286" text-anchor="start">CS asserted</text>
+<path class="guide" d="M1055.00 290 v107"/>
+<text class="marker" x="1047.00" y="286" text-anchor="end">CS released</text>
+<text x="16" y="310">CS_N</text>
+<path d="M140.00 310 H1055.00 V297 H1132.78"/>
+<text x="16" y="335">SCK</text>
+<path d="M140.00 335 H193.82 V322 H247.65 V335 H301.47 V322 H355.29 V335 H409.12 V322 H462.94 V335 H516.76 V322 H570.59 V335 H624.41 V322 H678.24 V335 H732.06 V322 H785.88 V335 H839.71 V322 H893.53 V335 H947.35 V322 H1001.18 V335 H1132.78"/>
+<text x="16" y="360">MOSI</text>
+<path d="M140.00 360 H247.65 V347 H355.29 V360 H462.94 V347 H570.59 V360 H785.88 V347 H893.53 V360 H1132.78"/>
+<text x="16" y="385">TRIGGER</text>
+<path class="trigger" d="M140.00 385 H1132.78"/>
+<text x="140" y="414">0 µs</text>
+<text x="1055.00" y="414" text-anchor="end">8.5 µs</text>
+<text class="heading" x="16" y="440">C · Same response as A after reprogramming, trigger stays low</text>
+<text x="16" y="462">25 clocks/half-bit · peer 0x48 · (reply &amp; 0xA5) = 0x01</text>
+<path class="guide" d="M140.00 482 v107"/>
+<text class="marker" x="146.00" y="478" text-anchor="start">CS asserted</text>
+<path class="guide" d="M1055.00 482 v107"/>
+<text class="marker" x="1047.00" y="478" text-anchor="end">CS released</text>
+<text x="16" y="502">CS_N</text>
+<path d="M140.00 502 H1055.00 V489 H1132.78"/>
+<text x="16" y="527">SCK</text>
+<path d="M140.00 527 H193.82 V514 H247.65 V527 H301.47 V514 H355.29 V527 H409.12 V514 H462.94 V527 H516.76 V514 H570.59 V527 H624.41 V514 H678.24 V527 H732.06 V514 H785.88 V527 H839.71 V514 H893.53 V527 H947.35 V514 H1001.18 V527 H1132.78"/>
+<text x="16" y="552">MOSI</text>
+<path d="M140.00 552 H247.65 V539 H355.29 V552 H462.94 V539 H570.59 V552 H785.88 V539 H893.53 V552 H1132.78"/>
+<text x="16" y="577">TRIGGER</text>
+<path class="trigger" d="M140.00 577 H1132.78"/>
+<text x="140" y="606">0 µs</text>
+<text x="1055.00" y="606" text-anchor="end">8.5 µs</text>
+</svg>
