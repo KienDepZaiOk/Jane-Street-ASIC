@@ -1,0 +1,10 @@
+/db/
+/incremental_db/
+/output_files/
+/generated/
+/*.qws
+/*.rpt
+/*.smsg
+/*.summary
+/*.pin
+/*.sof

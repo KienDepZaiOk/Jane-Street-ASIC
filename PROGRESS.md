@@ -680,3 +680,31 @@ Local checkpoint `p4-spi-trigger-verified` records the passing candidate.
 The local evidence and form draft accompany it. Published P3 remains the
 contest fallback. P4 publication and any subsequent milestone need
 separate direction.
+
+## P5 DE10-Standard internal SPI peer and capture
+
+The local FPGA worktree adds a board-only 50 MHz wrapper and USB-Blaster
+control. The original ASIC source and physical artifacts match P3/P4.
+Quartus Standard required explicit generate syntax in the FPGA-only
+copy of the program store. Yosys 0.63 proved equivalence against the
+original, with 6,600 proven and zero unproven equivalence points.
+An Icarus fixture simulation passed 20 transfers before the board replay.
+
+The default Quartus fit was slow. The retained build used Fast Fit and
+four workers, with 50 MHz FPGA setup/hold slack of +6.488 ns / +0.160 ns
+across the four reported corners. Quartus Prime Lite 25.1std.0 configured
+only volatile FPGA TAP 2, IDCODE `02D020DD`. The compiled SOF SHA-256 was
+`c5316267018124e0bd0d07f93553f2980c4ed82809536b056f58e168f30dcd05`.
+
+The board initially exposed a command transfer fault during an image
+reload. Settling the JTAG payload before toggling its request and adding
+loader word readback resolved the fault. The final hardware capture
+passed 20 transactions across four SPI modes, with 12 matching and eight
+nonmatching replies. The same peer response flipped the trigger after
+reloading firmware at the same rate. The raw FPGA probe measured eight
+high trigger samples and identical 25-clock edge schedules; additional
+checks used six-clock half-periods. The internal-bus fixture does not
+establish external SPI interoperability or ASIC electrical timing.
+
+The [DE10 replay](fpga/README.md) names the evidence and replay inputs.
+The public P3 release remains the fallback, and P4/P5 remain local.
