@@ -19,6 +19,7 @@ from dshot import dshot_decode, dshot_rx_source, dshot_tx_source
 from i2c_controller import i2c_source, i2c_result_byte
 from ps2 import ACK, REPLY, START_BIT, decode_reply, ps2_image
 from ps2_peer import Peer
+from resident_demo import resident_image
 from manchester import manchester_decode, manchester_rx_source, manchester_tx_source
 from spi_controller import spi_result_byte, spi_source
 from spi_trigger import trigger_protocol
@@ -447,6 +448,135 @@ async def firmware_spi_trigger_checks_live_peer_and_preserves_bus_timing(dut):
 
     if filename := os.getenv("WAVE_SPI_TRIGGER_TRACE"):
         Path(filename).write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
+
+
+@cocotb.test()
+async def resident_programs_alternate_without_writes_or_reset(dut):
+    await initialize(dut)
+    image = resident_image()
+    if filename := os.getenv("WAVE_RESIDENT_IMAGE"):
+        image = json.loads(Path(filename).read_text(encoding="utf-8"))
+        uart, spi = image["programs"]["uart"], image["programs"]["spi"]
+        assert image == resident_image(uart["byte"], spi["command"], spi["expected"], spi["mask"], image["plan"][0])
+    programs = image["programs"]
+    words = {record["address"]: int(record["word"], 16) for record in image["writes"]}
+    for address, word in words.items():
+        await frame(dut, WRITE, address, word)
+    for address, word in words.items():
+        assert await frame(dut, READ, address) == word
+
+    frames, output, resets, launches = [], [], [], []
+
+    async def observe_host():
+        previous = int(dut.ui_in.value)
+        bits = []
+        while True:
+            await dut.ui_in.value_change
+            await ReadOnly()
+            current = int(dut.ui_in.value)
+            if not (previous & 1) and current & 1:
+                frames.append((int(get_sim_time(unit="ps")), tuple(bits)))
+                bits.clear()
+            if not (current & 1) and current & 2 and not (previous & 2):
+                bits.append(int(bool(current & 4)))
+            previous = current
+
+    async def observe_output():
+        while True:
+            await dut.uo_out.value_change
+            await ReadOnly()
+            output.append((int(get_sim_time(unit="ps")), int(dut.uo_out.value) & 0x8f))
+
+    async def observe_reset():
+        await FallingEdge(dut.rst_n)
+        resets.append(int(get_sim_time(unit="ps")))
+
+    async def running_interval():
+        await RisingEdge(dut.running)
+        accepted = int(get_sim_time(unit="ps"))
+        await FallingEdge(dut.running)
+        return accepted, int(get_sim_time(unit="ps"))
+
+    monitors = [cocotb.start_soon(fn()) for fn in (observe_host, observe_output, observe_reset)]
+    peer_values = random.Random(0x6295)
+    spi_count = 0
+    spi_matches = 0
+    last_reply = None
+    ps_per_clock = CLOCK_NS * 1000
+    for kind in image["plan"]:
+        profile = programs[kind]
+        previous = int(dut.uo_out.value) & 15
+        cursor = len(output)
+        peer = None
+        match = None
+        if kind == "spi":
+            mask = profile["mask"]
+            last_reply = (peer_values.randrange(256) & ~mask) | (profile["expected"] & mask)
+            if spi_count % 2:
+                last_reply ^= mask & -mask
+            match = (last_reply & mask) == (profile["expected"] & mask)
+            spi_matches += int(match)
+            spi_count += 1
+            peer = cocotb.start_soon(spi_peripheral(dut, profile["mode"], bytes([last_reply])))
+        interval = cocotb.start_soon(running_interval())
+        await frame(dut, START, profile["entry"])
+        accepted, halted = await with_timeout(interval, 30, "us")
+        await Timer(1, unit="ps")
+
+        events = []
+        for now, pins in output[cursor:]:
+            if (pins & 15) != previous:
+                previous = pins & 15
+                events.append((now - accepted, previous))
+        if kind == "uart":
+            bits = [0, *((profile["byte"] >> bit) & 1 for bit in range(8)), 1]
+            period = CLOCK_HZ // profile["baud"]
+            expected_edges = [((2 + (index + 1) * period) * ps_per_clock, level)
+                              for index, (prior, level) in enumerate(zip([1, *bits], bits)) if level != prior]
+            assert events == expected_edges
+            assert halted - accepted == (2 + 11 * period) * ps_per_clock
+        else:
+            selected, edges, released, mosi = await with_timeout(peer, 1, "us")
+            half = profile["half_cycles"]
+            assert mosi == [int(bit) for bit in f"{profile['command']:08b}"]
+            assert [(round((at - selected) * 1000), level) for at, level in edges] == [
+                (index * half * ps_per_clock, index & 1) for index in range(1, 17)]
+            assert round((released - selected) * 1000) == 17 * half * ps_per_clock
+            assert events[0][0] == (2 + half) * ps_per_clock
+            trigger = [(at, bool(pins & 8)) for at, pins in events if pins & 8]
+            release_cycle = 2 + 18 * half
+            assert trigger == ([(release_cycle * ps_per_clock, True)] if match else [])
+            if match:
+                assert events[-1][0] == (release_cycle + 8) * ps_per_clock and not events[-1][1] & 8
+            assert halted - accepted == (release_cycle + 10) * ps_per_clock
+        host_end, serial_bits = frames[len(launches)]
+        assert len(serial_bits) == 40
+        assert int("".join(map(str, serial_bits)), 2) == (START << 32) | (profile["entry"] << 24)
+        launches.append({"program": kind, "start": profile["entry"], "host_end_ps": host_end,
+                         "accepted_ps": accepted, "halted_ps": halted, "edges_ps": events,
+                         "peer_byte": last_reply if kind == "spi" else None, "matched": match})
+
+    assert len(frames) == len(launches) == 100 and spi_count == 50 and spi_matches == 25
+    assert not resets
+    # An unused address may pulse RUNNING but must halt without changing any bus pin.
+    cursor = len(output)
+    before = int(dut.uo_out.value) & 15
+    interval = cocotb.start_soon(running_interval())
+    await frame(dut, START, 100)
+    accepted, halted = await with_timeout(interval, 5, "us")
+    assert halted - accepted == 2 * ps_per_clock
+    assert all(pins & 15 == before for _, pins in output[cursor:])
+    assert len(frames) == 101 and len(frames[-1][1]) == 40 and not resets
+    assert int("".join(map(str, frames[-1][1])), 2) == (START << 32) | (100 << 24)
+    for monitor in monitors:
+        monitor.cancel()
+    for address, word in words.items():
+        expected_word = (int(f"{last_reply:08b}"[::-1], 2) << 2) if address == image["results"]["reply"] else word
+        assert await frame(dut, READ, address) == expected_word
+    if filename := os.getenv("WAVE_RESIDENT_TRACE"):
+        Path(filename).write_text(json.dumps({"launches": launches, "unused_entry": 100,
+                                              "empty_entry_run_cycles": 2, "loader_frames": len(frames),
+                                              "resets": len(resets)}, indent=2) + "\n", encoding="utf-8")
 
 
 @cocotb.test()

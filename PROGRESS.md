@@ -708,3 +708,42 @@ establish external SPI interoperability or ASIC electrical timing.
 
 The [DE10 replay](fpga/README.md) names the evidence and replay inputs.
 The public P3 release remains the fallback, and P4/P5 remain local.
+
+## P6 two resident firmware programs
+
+The isolated P6 worktree starts at the verified public P5 submission
+commit `03cccb5e449e9530e34c66a2e64d53b7e7153d23`. Its software packer
+places the SPI trigger at address 0, UART TX at 80, and guard and result
+words at 126 and 127. The default image occupies 80/128 words. The
+allocator checker covers all 255 nonzero SPI masks, static branch and
+store isolation, relocation of UART TX, and illegal layouts.
+
+A clean export reran the published `tools/replay_resident.py` entry point
+and passed the 12-case RTL suite, nine compiler tests, seven independent
+ISA timing tests and four new placement tests. The 18 original program
+images and their assembly hashes reproduce. A second RTL run used a
+different UART byte, SPI command and predicate, and started with SPI.
+The engine, loader and store induction proofs passed, and the injected
+write-guard control produced its expected counterexample.
+
+The independent pin monitor decodes one 40-bit START frame per launch.
+Each 100-launch sequence has 50 UART frames and 50 SPI transfers with
+25 matches and 25 mismatches. It sees zero host writes or resets in the
+alternating window. The final code and guard readback match the initial
+image. A separate unused entry halts after two clocks and makes no pin
+transition. Accepted START to the first bus edge takes 52 clocks for
+UART or 27 clocks for SPI. The [annotated trace](docs/resident-programs.md)
+is from digital simulation.
+
+The new routed case passed on the pinned P5 netlist and reproduced all
+100 RTL waveforms relative to accepted START. The public P5 base passed
+all five hosted jobs, 10 prechecks with zero DRC markers, and 11 routed
+cases in [run 53269656399](https://github.com/KienDepZaiOk/Jane-Street-ASIC/actions/runs/53269656399).
+
+The full local routed regression passed 12/12, including the fresh
+P6 launch test and all 11 preceding cases. The RTL, pinout, loader,
+physical settings and GDS, LEF and routed Verilog are identical to P4
+and public P5. The original 50 MHz signoff remains +5.435077 ns setup
+and +0.099608 ns hold with 357,816 µm² of pre-filler routed cells.
+The passing local checkpoint is `p6-resident-programs-verified`.
+The public P5 submission and its hosted reports are the fallback.

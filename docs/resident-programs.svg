@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 525">
+<style>text{font:13px monospace;fill:#153043}.title{font-weight:bold;font-size:16px}path{fill:none;stroke:#225b84;stroke-width:1.7}.trigger{stroke:#af481e}.guide{stroke:#879baa;stroke-dasharray:3 3}</style>
+<rect width="100%" height="100%" fill="white"/>
+<text class="title" x="16" y="23">One load, alternating START addresses · digital pin replay</text>
+<text class="title" x="16" y="51">1 · START 80 · UART 8N1</text>
+<text x="155" y="69">Accepted → first bus edge: 52 clocks · HALT at 11.04 µs</text>
+<path class="guide" d="M155 76 v80 M1061 76 v80"/>
+<text x="16" y="100">WAVE0</text>
+<path d="M155 88 H240.35 V100 H404.48 V88 H568.61 V100 H732.74 V88 H814.80 V100 H896.87 V88 H1061"/>
+<text x="16" y="123">SCK</text>
+<path d="M155 123 H1061"/>
+<text x="16" y="146">TRIGGER</text>
+<path class="trigger" d="M155 146 H1061"/>
+<text class="title" x="16" y="169">2 · START 0 · SPI match</text>
+<text x="155" y="187">Accepted → first bus edge: 27 clocks · HALT at 9.24 µs</text>
+<path class="guide" d="M155 194 v80 M1061 194 v80"/>
+<text x="16" y="218">WAVE0</text>
+<path d="M155 206 H207.95 V218 H1041.39 V206 H1061"/>
+<text x="16" y="241">SCK</text>
+<path d="M155 241 H256.97 V229 H306.00 V241 H355.03 V229 H404.05 V241 H453.08 V229 H502.10 V241 H551.13 V229 H600.16 V241 H649.18 V229 H698.21 V241 H747.23 V229 H796.26 V241 H845.29 V229 H894.31 V241 H943.34 V229 H992.36 V241 H1061"/>
+<text x="16" y="264">TRIGGER</text>
+<path class="trigger" d="M155 264 H1041.39 V252 H1057.08 V264 H1061"/>
+<text class="title" x="16" y="287">3 · START 80 · UART 8N1</text>
+<text x="155" y="305">Accepted → first bus edge: 52 clocks · HALT at 11.04 µs</text>
+<path class="guide" d="M155 312 v80 M1061 312 v80"/>
+<text x="16" y="336">WAVE0</text>
+<path d="M155 324 H240.35 V336 H404.48 V324 H568.61 V336 H732.74 V324 H814.80 V336 H896.87 V324 H1061"/>
+<text x="16" y="359">SCK</text>
+<path d="M155 359 H1061"/>
+<text x="16" y="382">TRIGGER</text>
+<path class="trigger" d="M155 382 H1061"/>
+<text class="title" x="16" y="405">4 · START 0 · SPI mismatch</text>
+<text x="155" y="423">Accepted → first bus edge: 27 clocks · HALT at 9.24 µs</text>
+<path class="guide" d="M155 430 v80 M1061 430 v80"/>
+<text x="16" y="454">WAVE0</text>
+<path d="M155 442 H207.95 V454 H1041.39 V442 H1061"/>
+<text x="16" y="477">SCK</text>
+<path d="M155 477 H256.97 V465 H306.00 V477 H355.03 V465 H404.05 V477 H453.08 V465 H502.10 V477 H551.13 V465 H600.16 V477 H649.18 V465 H698.21 V477 H747.23 V465 H796.26 V477 H845.29 V465 H894.31 V477 H943.34 V465 H992.36 V477 H1061"/>
+<text x="16" y="500">TRIGGER</text>
+<path class="trigger" d="M155 500 H1061"/>
+</svg>

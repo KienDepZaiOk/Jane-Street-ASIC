@@ -47,6 +47,9 @@ and saves the compiler's rejection of an impossible cycle deadline.
 
 ## Firmware-defined SPI trigger
 
+The [resident firmware replay](docs/resident-programs.md) shows UART and
+SPI selected by START address after one initial load.
+
 The [firmware-defined SPI trigger](docs/spi-trigger.md) is a P4 software
 demonstration for the same hardware. It compares a live reply against
 a reloadable masked predicate and makes the trigger decision on-chip
