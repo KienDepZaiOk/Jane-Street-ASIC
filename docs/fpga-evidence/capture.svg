@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460">
+<style>text{font:13px monospace;fill:#13263a}.heading{font-weight:bold;font-size:17px}path{fill:none;stroke:#1d547e;stroke-width:1.5}.guide{stroke:#8797a5;stroke-dasharray:3 3}.trigger{stroke:#ac4719;stroke-width:2.4}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text class="heading" x="16" y="24">DE10-Standard · internal FPGA capture · nominal 20 ns/sample</text>
+<text class="heading" x="16" y="56">Before reload — no trigger</text>
+<text x="16" y="78">MOSI 0x52 · peer 0xA9 · predicate 0x48</text>
+<path class="guide" d="M907.75 91 v129"/>
+<text x="907.75" y="238" text-anchor="middle">CS released · sample 425</text>
+<text x="130" y="238">Sample 0</text>
+<text x="16" y="111">CS_N</text>
+<path d="M130.00 111 H907.75 V99 H1066.96"/>
+<text x="16" y="135">SCK</text>
+<path d="M130.00 135 H175.75 V123 H221.50 V135 H267.25 V123 H313.00 V135 H358.75 V123 H404.50 V135 H450.25 V123 H496.00 V135 H541.75 V123 H587.50 V135 H633.25 V123 H679.00 V135 H724.75 V123 H770.50 V135 H816.25 V123 H862.00 V135 H1066.96"/>
+<text x="16" y="159">MOSI</text>
+<path d="M130.00 159 H221.50 V147 H313.00 V159 H404.50 V147 H496.00 V159 H679.00 V147 H770.50 V159 H1066.96"/>
+<text x="16" y="183">MISO</text>
+<path d="M130.00 183 H131.83 V171 H223.33 V183 H314.83 V171 H406.33 V183 H497.83 V171 H589.33 V183 H772.33 V171 H1066.96"/>
+<text x="16" y="207">TRIGGER</text>
+<path class="trigger" d="M130.00 207 H1066.96"/>
+<text class="heading" x="16" y="258">After reload — eight high samples</text>
+<text x="16" y="280">MOSI 0x52 · peer 0xA9 · predicate 0xA9</text>
+<path class="guide" d="M907.75 293 v129"/>
+<text x="907.75" y="440" text-anchor="middle">CS released · sample 425</text>
+<text x="130" y="440">Sample 0</text>
+<text x="16" y="313">CS_N</text>
+<path d="M130.00 313 H907.75 V301 H1066.96"/>
+<text x="16" y="337">SCK</text>
+<path d="M130.00 337 H175.75 V325 H221.50 V337 H267.25 V325 H313.00 V337 H358.75 V325 H404.50 V337 H450.25 V325 H496.00 V337 H541.75 V325 H587.50 V337 H633.25 V325 H679.00 V337 H724.75 V325 H770.50 V337 H816.25 V325 H862.00 V337 H1066.96"/>
+<text x="16" y="361">MOSI</text>
+<path d="M130.00 361 H221.50 V349 H313.00 V361 H404.50 V349 H496.00 V361 H679.00 V349 H770.50 V361 H1066.96"/>
+<text x="16" y="385">MISO</text>
+<path d="M130.00 385 H131.83 V373 H223.33 V385 H314.83 V373 H406.33 V385 H497.83 V373 H589.33 V385 H772.33 V373 H1066.96"/>
+<text x="16" y="409">TRIGGER</text>
+<path class="trigger" d="M130.00 409 H907.75 V397 H922.39 V409 H1066.96"/>
+</svg>

@@ -1,0 +1,162 @@
+{
+  "mode0-48-25-a9": {
+    "mode": 0,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 169,
+    "half_cycles": 25
+  },
+  "mode0-48-25-48": {
+    "mode": 0,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 72,
+    "half_cycles": 25
+  },
+  "mode0-a9-25-a9": {
+    "mode": 0,
+    "command": 82,
+    "expected": 169,
+    "mask": 255,
+    "response": 169,
+    "half_cycles": 25
+  },
+  "mode0-a9-25-a8": {
+    "mode": 0,
+    "command": 82,
+    "expected": 169,
+    "mask": 255,
+    "response": 168,
+    "half_cycles": 25
+  },
+  "mode0-a9-6-a9": {
+    "mode": 0,
+    "command": 82,
+    "expected": 169,
+    "mask": 255,
+    "response": 169,
+    "half_cycles": 6
+  },
+  "mode1-48-25-c5": {
+    "mode": 1,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 197,
+    "half_cycles": 25
+  },
+  "mode1-48-25-48": {
+    "mode": 1,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 72,
+    "half_cycles": 25
+  },
+  "mode1-c5-25-c5": {
+    "mode": 1,
+    "command": 82,
+    "expected": 197,
+    "mask": 255,
+    "response": 197,
+    "half_cycles": 25
+  },
+  "mode1-c5-25-c4": {
+    "mode": 1,
+    "command": 82,
+    "expected": 197,
+    "mask": 255,
+    "response": 196,
+    "half_cycles": 25
+  },
+  "mode1-c5-6-c5": {
+    "mode": 1,
+    "command": 82,
+    "expected": 197,
+    "mask": 255,
+    "response": 197,
+    "half_cycles": 6
+  },
+  "mode2-48-25-66": {
+    "mode": 2,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 102,
+    "half_cycles": 25
+  },
+  "mode2-48-25-48": {
+    "mode": 2,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 72,
+    "half_cycles": 25
+  },
+  "mode2-66-25-66": {
+    "mode": 2,
+    "command": 82,
+    "expected": 102,
+    "mask": 255,
+    "response": 102,
+    "half_cycles": 25
+  },
+  "mode2-66-25-67": {
+    "mode": 2,
+    "command": 82,
+    "expected": 102,
+    "mask": 255,
+    "response": 103,
+    "half_cycles": 25
+  },
+  "mode2-66-6-66": {
+    "mode": 2,
+    "command": 82,
+    "expected": 102,
+    "mask": 255,
+    "response": 102,
+    "half_cycles": 6
+  },
+  "mode3-48-25-1a": {
+    "mode": 3,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 26,
+    "half_cycles": 25
+  },
+  "mode3-48-25-48": {
+    "mode": 3,
+    "command": 82,
+    "expected": 72,
+    "mask": 255,
+    "response": 72,
+    "half_cycles": 25
+  },
+  "mode3-1a-25-1a": {
+    "mode": 3,
+    "command": 82,
+    "expected": 26,
+    "mask": 255,
+    "response": 26,
+    "half_cycles": 25
+  },
+  "mode3-1a-25-1b": {
+    "mode": 3,
+    "command": 82,
+    "expected": 26,
+    "mask": 255,
+    "response": 27,
+    "half_cycles": 25
+  },
+  "mode3-1a-6-1a": {
+    "mode": 3,
+    "command": 82,
+    "expected": 26,
+    "mask": 255,
+    "response": 26,
+    "half_cycles": 6
+  }
+}

@@ -52,6 +52,10 @@ demonstration for the same hardware. It compares a live reply against
 a reloadable masked predicate and makes the trigger decision on-chip
 without changing the SPI edge schedule.
 
+The [DE10-Standard board replay](docs/fpga-demo.md) records the same trigger
+decision with an independent internal FPGA peer. It includes raw samples,
+an annotated waveform and an offline replay command.
+
 ## Signed-off physical candidate
 
 Tag `cmos5l-incremental-store-verified` identifies the signed-off
